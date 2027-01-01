@@ -1,0 +1,36 @@
+/* Fontes de título. O navegador só baixa a que estiver em uso. */
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/oswald/500.css';
+@import '@fontsource/bebas-neue/400.css';
+@import '@fontsource/fjalla-one/400.css';
+
+/* Nome próprio para a versão fina não se misturar com a padrão. */
+@font-face {
+  font-family: 'Barlow Condensed Fina';
+  font-weight: 500;
+  font-display: swap;
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-500-normal.woff2')
+    format('woff2');
+}
+
+/* Vale para o site todo (no <html>) e para cada amostra nas Configurações. */
+[data-fonte='barlow'] {
+  --font-title: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --title-weight: 600;
+}
+[data-fonte='barlow-fina'] {
+  --font-title: 'Barlow Condensed Fina', 'Arial Narrow', sans-serif;
+  --title-weight: 500;
+}
+[data-fonte='oswald'] {
+  --font-title: 'Oswald', 'Arial Narrow', sans-serif;
+  --title-weight: 500;
+}
+[data-fonte='bebas'] {
+  --font-title: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --title-weight: 400;
+}
+[data-fonte='fjalla'] {
+  --font-title: 'Fjalla One', 'Arial Narrow', sans-serif;
+  --title-weight: 400;
+}

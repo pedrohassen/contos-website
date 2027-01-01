@@ -178,6 +178,21 @@ export const texts = {
       effects: 'Efeitos',
       readingBar: 'Barra de leitura nos contos',
       tremble: 'Nome treme com a luz vermelha',
+      redLight: 'Luz vermelha na página inicial',
+      redModes: {
+        rara: 'Rara (até 1 minuto)',
+        normal: 'Normal (até 30 segundos)',
+        frequente: 'Frequente (até 15 segundos)',
+      },
+      font: 'Fonte dos títulos',
+      fontSample: 'Nome do Autor',
+      fonts: {
+        barlow: 'Padrão',
+        'barlow-fina': 'Padrão mais fina',
+        oswald: 'Oswald',
+        bebas: 'Bebas Neue (só maiúsculas)',
+        fjalla: 'Fjalla One',
+      },
       save: 'Salvar configurações',
       saved: 'Configurações salvas.',
       errors: {

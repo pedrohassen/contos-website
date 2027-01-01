@@ -13,10 +13,14 @@
     "test": "vitest run",
     "lint": "oxlint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "restaurar": "node --env-file=.env.local scripts/restaurar-backup.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/bebas-neue": "^6.0.2",
+    "@fontsource/fjalla-one": "^6.0.2",
+    "@fontsource/oswald": "^6.0.2",
     "@react-router/node": "^7.18.8",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",

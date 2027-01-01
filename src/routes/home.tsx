@@ -24,7 +24,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { author, effects } = useSite()
   return (
     <div className="night flex-1 pt-10 pb-20 md:pt-36 md:pb-36">
-      <FailingLights />
+      <FailingLights mode={effects.redLight} />
       <div className="wrap">
         <h1
           className={`text-6xl sm:text-8xl md:text-9xl ${effects.trembleName ? 'author-name' : ''}`}

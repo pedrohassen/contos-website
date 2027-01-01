@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource/barlow-condensed/600.css';
+@import './fonts.css';
 @import './theme.css';
 
 @layer base {
@@ -15,7 +15,7 @@
   h2,
   h3 {
     font-family: var(--font-title);
-    font-weight: 600;
+    font-weight: var(--title-weight, 600);
     line-height: 1.05;
   }
   :focus-visible {

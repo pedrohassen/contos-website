@@ -33,9 +33,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { author } = useSite()
+  const { author, effects } = useSite()
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" data-fonte={effects.font}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

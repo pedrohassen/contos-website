@@ -1,4 +1,6 @@
 // Regras dos formulários do painel, usadas no servidor.
+import { isFont } from './appearance'
+import { isRedMode } from './lights'
 const field = (form: FormData, name: string, max: number) =>
   String(form.get(name) ?? '')
     .trim()
@@ -10,6 +12,15 @@ export const isHttps = (url: string) => {
   } catch {
     return false
   }
+}
+
+const choice = (
+  form: FormData,
+  name: string,
+  valid: (value: string) => boolean,
+) => {
+  const value = field(form, name, 20)
+  return valid(value) ? value : ''
 }
 
 const escape = (value: string) =>
@@ -71,6 +82,9 @@ export function parseSettings(form: FormData) {
     letras_icone: field(form, 'letras_icone', 2),
     efeito_barra: form.get('efeito_barra') ? 'sim' : 'nao',
     efeito_tremer: form.get('efeito_tremer') ? 'sim' : 'nao',
+    // Valor desconhecido fica vazio, e o site usa o padrão.
+    efeito_vermelha: choice(form, 'efeito_vermelha', isRedMode),
+    fonte: choice(form, 'fonte', isFont),
   }
   const error =
     values.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(values.email)

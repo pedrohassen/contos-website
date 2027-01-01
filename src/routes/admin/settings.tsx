@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { data, useFetcher, useRevalidator } from 'react-router'
 import { ImageField } from '../../components/ImageField'
 import { texts } from '../../content/texts'
+import { effects } from '../../data/effects'
+import { FONTS } from '../../lib/appearance'
 import { buildBackup } from '../../lib/backup'
+import { RED_MODES, type RedMode } from '../../lib/lights'
 import { dayOf } from '../../lib/story-draft'
 import { formatDate } from '../../lib/text'
 import { getSettings } from '../../server/admin-settings.server'
@@ -94,6 +97,29 @@ export default function Settings({ loaderData }: Route.ComponentProps) {
           <span className="text-sm text-muted">{t.lettersHelp}</span>
         </label>
         <fieldset className="grid gap-2 border border-surface p-4">
+          <legend className="px-2">{t.font}</legend>
+          {FONTS.map((font) => (
+            <label key={font} className="flex items-center gap-3 py-2">
+              <input
+                type="radio"
+                name="fonte"
+                value={font}
+                defaultChecked={(saved.fonte ?? effects.font) === font}
+                className="size-5 accent-accent"
+              />
+              <span
+                data-fonte={font}
+                className="flex flex-wrap items-baseline gap-3"
+              >
+                <span className="font-title text-3xl [font-weight:var(--title-weight)]">
+                  {saved.nome || t.fontSample}
+                </span>
+                <span className="text-sm text-muted">{t.fonts[font]}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <fieldset className="grid gap-2 border border-surface p-4">
           <legend className="px-2">{t.effects}</legend>
           {(
             [
@@ -112,6 +138,20 @@ export default function Settings({ loaderData }: Route.ComponentProps) {
               {label}
             </label>
           ))}
+          <label className="grid max-w-xs gap-1 py-2">
+            {t.redLight}
+            <select
+              name="efeito_vermelha"
+              defaultValue={saved.efeito_vermelha ?? effects.redLight}
+              className="field"
+            >
+              {(Object.keys(RED_MODES) as RedMode[]).map((mode) => (
+                <option key={mode} value={mode}>
+                  {t.redModes[mode]}
+                </option>
+              ))}
+            </select>
+          </label>
         </fieldset>
         <div className="flex flex-wrap items-center gap-3">
           <button

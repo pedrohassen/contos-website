@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_RED_GAP, nextLight, RED_CHANCE, redChance } from './lights'
+import { nextLight, RED_MODES, redChance, type RedMode } from './lights'
+
+const RED_CHANCE = RED_MODES.frequente.chance
 
 describe('luzes da página inicial', () => {
   it('não repete o lugar, fica na tela e não pisca rápido demais', () => {
@@ -16,21 +18,24 @@ describe('luzes da página inicial', () => {
     }
   })
 
-  it('não passa de 15 segundos sem uma vermelha', () => {
-    let now = 0
-    let lastRed = 0
-    let wasRed = true
-    for (let i = 0; i < 5000; i++) {
-      const light = nextLight(50, redChance(now - lastRed, wasRed))
-      if (light.red) {
-        expect(wasRed && i > 0).toBe(false)
-        expect(now - lastRed).toBeLessThanOrEqual(MAX_RED_GAP)
-        lastRed = now
+  it.each(Object.keys(RED_MODES) as RedMode[])(
+    'respeita a espera máxima no modo %s',
+    (mode) => {
+      let now = 0
+      let lastRed = 0
+      let wasRed = true
+      for (let i = 0; i < 5000; i++) {
+        const light = nextLight(50, redChance(now - lastRed, wasRed, mode))
+        if (light.red) {
+          expect(wasRed && i > 0).toBe(false)
+          expect(now - lastRed).toBeLessThanOrEqual(RED_MODES[mode].gap)
+          lastRed = now
+        }
+        wasRed = light.red
+        now += light.duration + light.pause
       }
-      wasRed = light.red
-      now += light.duration + light.pause
-    }
-  })
+    },
+  )
 
   it('respeita a chance de acender em vermelho', () => {
     expect(nextLight(50, 0, () => 0).red).toBe(false)

@@ -1,6 +1,8 @@
 // Converte as linhas do banco no formato que as páginas usam.
 import type { author } from '../data/author'
 import type { effects } from '../data/effects'
+import { isFont } from './appearance'
+import { isRedMode } from './lights'
 import type { Story } from '../data/stories'
 import type { Work, WorkType } from '../data/works'
 import { normalize } from './text'
@@ -95,6 +97,10 @@ export function toSettings(
     effects: {
       readingBar: flag(saved.efeito_barra, fallback.effects.readingBar),
       trembleName: flag(saved.efeito_tremer, fallback.effects.trembleName),
+      redLight: isRedMode(saved.efeito_vermelha)
+        ? saved.efeito_vermelha
+        : fallback.effects.redLight,
+      font: isFont(saved.fonte) ? saved.fonte : fallback.effects.font,
     },
   }
 }

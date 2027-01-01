@@ -1,8 +1,16 @@
 // Sorteio das lâmpadas da página inicial: cor, lugar, ritmo e pausa.
-// Branco quente é o normal; o vermelho é raro, para surpreender.
-export const RED_CHANCE = 0.11
-// Tempo máximo entre uma vermelha e a seguinte, em milissegundos.
-export const MAX_RED_GAP = 15000
+// Branco quente é o normal; o vermelho aparece menos, para surpreender.
+// O autor escolhe a frequência: espera máxima (ms) e chance a cada luz.
+export const RED_MODES = {
+  rara: { gap: 60_000, chance: 0.04 },
+  normal: { gap: 30_000, chance: 0.11 },
+  frequente: { gap: 15_000, chance: 0.11 },
+} as const
+
+export type RedMode = keyof typeof RED_MODES
+
+export const isRedMode = (value: unknown): value is RedMode =>
+  typeof value === 'string' && Object.hasOwn(RED_MODES, value)
 // Pausa no escuro depois de cada luz.
 const PAUSE = [500, 2000] as const
 // A vermelha fica mais tempo acesa e só usa os ritmos que mais engasgam.
@@ -62,7 +70,8 @@ const longestWhite =
 
 // Nunca duas vermelhas seguidas. Se mais uma branca fosse estourar o tempo
 // máximo, a próxima é vermelha; antes disso, vale o sorteio.
-export function redChance(sinceRed: number, wasRed: boolean) {
+export function redChance(sinceRed: number, wasRed: boolean, mode: RedMode) {
   if (wasRed) return 0
-  return sinceRed + longestWhite >= MAX_RED_GAP ? 1 : RED_CHANCE
+  const { gap, chance } = RED_MODES[mode]
+  return sinceRed + longestWhite >= gap ? 1 : chance
 }

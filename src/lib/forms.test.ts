@@ -32,6 +32,8 @@ describe('configurações', () => {
     expect(parseSettings(form({ email: 'x' })).error).toBe('email')
     expect(parseSettings(form({ facebook: 'http://a.b' })).error).toBe('url')
     expect(parseSettings(form({ image: 'k' })).error).toBe('alt')
+    const other = parseSettings(form({ fonte: 'x', efeito_vermelha: 'rara' }))
+    expect(other.values).toMatchObject({ fonte: '', efeito_vermelha: 'rara' })
     const ok = parseSettings(form({ nome: ' A ', efeito_barra: 'sim' }))
     expect(ok.error).toBeNull()
     expect(ok.values).toMatchObject({

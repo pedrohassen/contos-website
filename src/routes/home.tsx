@@ -2,28 +2,24 @@ import { Link } from 'react-router'
 import { FailingLights } from '../components/FailingLights'
 import { StoryCard } from '../components/StoryCard'
 import { texts } from '../content/texts'
-import { author } from '../data/author'
-import { effects } from '../data/effects'
-import { stories } from '../data/stories'
 import { pageMeta } from '../lib/meta'
+import { siteName, useSite } from '../lib/site'
+import { getFeatured } from '../server/content.server'
 import type { Route } from './+types/home'
 
-export function loader({ request }: Route.LoaderArgs) {
-  // Destaques primeiro; completa com os mais recentes.
-  const featured = [...stories]
-    .sort((a, b) => Number(b.featured) - Number(a.featured))
-    .slice(0, 5)
-    .map(({ slug, title, image }) => ({ slug, title, image }))
-  return { featured, url: request.url }
+export async function loader({ request }: Route.LoaderArgs) {
+  return { featured: await getFeatured(), url: request.url }
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) =>
+export const meta: Route.MetaFunction = ({ loaderData, matches }) =>
   pageMeta({
+    siteName: siteName(matches),
     description: 'Contos de suspense, horror e fantasia.',
     url: loaderData.url,
   })
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  const { author, effects } = useSite()
   return (
     <div className="night flex-1 pt-10 pb-20 md:pt-36 md:pb-36">
       <FailingLights />

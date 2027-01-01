@@ -4,7 +4,7 @@ export type Work = {
   type: WorkType
   slug: string
   title: string
-  synopsis: string[]
+  html: string
   cover: string
   coverAlt: string
   buttonText: string
@@ -18,7 +18,7 @@ const placeholder = (type: WorkType, number: number): Work => {
     type,
     slug: `${type}-${number}`,
     title,
-    synopsis: [`Aqui entra a sinopse do ${type}, escrita pelo autor.`],
+    html: `<p>Aqui entra a sinopse do ${type}, escrita pelo autor.</p>`,
     cover: '/art/capa.svg',
     coverAlt: `Espaço reservado para a capa de ${title}`,
     buttonText: 'Baixe grátis aqui',

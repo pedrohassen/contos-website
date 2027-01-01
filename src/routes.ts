@@ -19,4 +19,7 @@ export default [
     route('privacidade', 'routes/privacy.tsx'),
   ]),
   route('admin', 'routes/admin.tsx'),
+  route('sitemap.xml', 'routes/sitemap.ts'),
+  route('rss.xml', 'routes/rss.ts'),
+  route('robots.txt', 'routes/robots.ts'),
 ] satisfies RouteConfig

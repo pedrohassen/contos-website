@@ -1,22 +1,21 @@
 import { Link } from 'react-router'
 import { ListPage } from '../components/ListPage'
-import { works } from '../data/works'
 import { pageMeta } from '../lib/meta'
-import { matches } from '../lib/text'
+import { siteName } from '../lib/site'
 import { sectionFor } from '../lib/works'
+import { listWorks } from '../server/content.server'
 import type { Route } from './+types/works'
 
-export function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
   const section = sectionFor(request.url)
   const query = new URL(request.url).searchParams.get('q') ?? ''
-  const results = works.filter(
-    (work) => work.type === section.type && matches(query, work.title),
-  )
+  const results = await listWorks(section.type, query)
   return { section, query, results, url: request.url }
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) =>
+export const meta: Route.MetaFunction = ({ loaderData, matches }) =>
   pageMeta({
+    siteName: siteName(matches),
     title: loaderData.section.title,
     description: loaderData.section.description,
     url: loaderData.url,

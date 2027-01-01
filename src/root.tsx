@@ -11,20 +11,20 @@ import {
 import type { Route } from './+types/root'
 import { FailingLights } from './components/FailingLights'
 import { texts } from './content/texts'
-import { author } from './data/author'
 import { faviconHref } from './lib/favicon'
+import { useSite } from './lib/site'
+import { getSite } from './server/content.server'
 import styles from './styles/index.css?url'
 
 export const links: Route.LinksFunction = () => [
   { rel: 'stylesheet', href: styles },
-  {
-    rel: 'icon',
-    href: faviconHref(author.name, author.iconLetters),
-    type: 'image/svg+xml',
-  },
+  { rel: 'alternate', type: 'application/rss+xml', href: '/rss.xml' },
 ]
 
+export const loader = () => getSite()
+
 export function Layout({ children }: { children: ReactNode }) {
+  const { author } = useSite()
   return (
     <html lang="pt-BR">
       <head>
@@ -32,6 +32,11 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          href={faviconHref(author.name, author.iconLetters)}
+        />
       </head>
       <body>
         {children}

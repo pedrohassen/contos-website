@@ -10,11 +10,11 @@ A casa de um escritor de contos de suspense, horror e fantasia: um lugar para le
 - Página sobre o autor e formulário de contato
 - Cadastro para receber novidades
 
-Está em desenvolvimento. Próximas etapas: banco de dados, painel para o autor publicar sozinho e envio dos formulários. Os textos e as imagens atuais são de exemplo.
+Está em desenvolvimento. Próximas etapas: painel para o autor publicar sozinho e envio dos formulários. Os textos e as imagens atuais são de exemplo.
 
 ## Tecnologias
 
-React, React Router (renderização no servidor), TypeScript e Tailwind CSS.
+React, React Router (renderização no servidor), TypeScript, Tailwind CSS e Supabase (banco e imagens).
 
 ## Como rodar
 
@@ -24,6 +24,16 @@ Requer Node.js 22.
 npm install
 npm run dev
 ```
+
+Antes, crie um projeto no Supabase para desenvolvimento, copie `.env.example` para `.env.local` e preencha os dois valores. Depois crie as tabelas, com os dados de exemplo:
+
+```bash
+npx supabase login
+npx supabase link
+npx supabase db push --remote --include-seed
+```
+
+Os exemplos são só para desenvolvimento: em produção, rode sem `--include-seed`.
 
 ## Verificações
 

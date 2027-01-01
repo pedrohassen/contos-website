@@ -1,24 +1,23 @@
 import { data, Link } from 'react-router'
-import { works } from '../data/works'
 import { pageMeta } from '../lib/meta'
+import { siteName } from '../lib/site'
 import { sectionFor } from '../lib/works'
+import { getWork } from '../server/content.server'
 import type { Route } from './+types/work'
 
-export function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const section = sectionFor(request.url)
-  const work = works.find(
-    (item) => item.type === section.type && item.slug === params.slug,
-  )
+  const work = await getWork(section.type, params.slug)
   if (!work) throw data(null, { status: 404 })
   return { section, work, url: request.url }
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) =>
+export const meta: Route.MetaFunction = ({ loaderData, matches }) =>
   loaderData
     ? pageMeta({
+        siteName: siteName(matches),
         title: loaderData.work.title,
-        description:
-          loaderData.work.synopsis[0] ?? loaderData.section.description,
+        description: loaderData.section.description,
         image: loaderData.work.cover,
         url: loaderData.url,
       })
@@ -46,14 +45,15 @@ export default function WorkPage({ loaderData }: Route.ComponentProps) {
           className="mx-auto w-full max-w-80"
         />
         <div>
-          <div className="story-text mx-0">
-            {work.synopsis.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-          <a href={work.buttonUrl} className="button mt-4 inline-block">
-            {work.buttonText}
-          </a>
+          <div
+            className="story-text mx-0"
+            dangerouslySetInnerHTML={{ __html: work.html }}
+          />
+          {work.buttonUrl && (
+            <a href={work.buttonUrl} className="button mt-4 inline-block">
+              {work.buttonText}
+            </a>
+          )}
         </div>
       </div>
     </article>

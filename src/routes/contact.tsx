@@ -1,12 +1,16 @@
 import { texts } from '../content/texts'
-import { author } from '../data/author'
 import { pageMeta } from '../lib/meta'
+import { siteName, useSite } from '../lib/site'
 import type { Route } from './+types/contact'
 
 export const loader = ({ request }: Route.LoaderArgs) => ({ url: request.url })
 
-export const meta: Route.MetaFunction = ({ loaderData }) =>
-  pageMeta({ ...texts.pages.contact, url: loaderData.url })
+export const meta: Route.MetaFunction = ({ loaderData, matches }) =>
+  pageMeta({
+    ...texts.pages.contact,
+    url: loaderData.url,
+    siteName: siteName(matches),
+  })
 
 const t = texts.contact
 
@@ -46,6 +50,7 @@ const fields = [
 ]
 
 export default function Contact() {
+  const { author } = useSite()
   return (
     <div className="wrap pt-8 pb-24">
       <h1 className="text-page-title">{texts.pages.contact.title}</h1>

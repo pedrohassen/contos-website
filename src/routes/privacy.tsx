@@ -1,11 +1,16 @@
 import { texts } from '../content/texts'
 import { pageMeta } from '../lib/meta'
+import { siteName } from '../lib/site'
 import type { Route } from './+types/privacy'
 
 export const loader = ({ request }: Route.LoaderArgs) => ({ url: request.url })
 
-export const meta: Route.MetaFunction = ({ loaderData }) =>
-  pageMeta({ ...texts.pages.privacy, url: loaderData.url })
+export const meta: Route.MetaFunction = ({ loaderData, matches }) =>
+  pageMeta({
+    ...texts.pages.privacy,
+    url: loaderData.url,
+    siteName: siteName(matches),
+  })
 
 export default function Privacy() {
   return (

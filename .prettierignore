@@ -3,4 +3,5 @@ build
 node_modules
 package-lock.json
 public/art
+supabase/.temp
 *.md

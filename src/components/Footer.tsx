@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
 import { texts } from '../content/texts'
-import { author } from '../data/author'
+import { useSite } from '../lib/site'
 
 const year = new Date().getFullYear()
 
 export function Footer() {
+  const { author } = useSite()
   return (
     <footer className="bg-surface py-6 text-sm text-muted">
       <div className="wrap flex flex-col gap-3 sm:flex-row sm:justify-between">

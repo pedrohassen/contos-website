@@ -1,18 +1,20 @@
 import { texts } from '../content/texts'
-import { author } from '../data/author'
 import { pageMeta } from '../lib/meta'
+import { siteName, useSite } from '../lib/site'
 import type { Route } from './+types/about'
 
 export const loader = ({ request }: Route.LoaderArgs) => ({ url: request.url })
 
-export const meta: Route.MetaFunction = ({ loaderData }) =>
+export const meta: Route.MetaFunction = ({ loaderData, matches }) =>
   pageMeta({
+    siteName: siteName(matches),
     title: texts.pages.about.title,
-    description: author.bio[0] ?? author.name,
+    description: siteName(matches),
     url: loaderData.url,
   })
 
 export default function About() {
+  const { author } = useSite()
   return (
     <div className="wrap pt-8 pb-24">
       <h1 className="text-page-title">{author.name}</h1>

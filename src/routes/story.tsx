@@ -1,32 +1,29 @@
 import { useRef, useState, useSyncExternalStore } from 'react'
-import { data, Link } from 'react-router'
+import { data, Link, redirect } from 'react-router'
 import { ReadingProgress } from '../components/ReadingProgress'
 import { texts } from '../content/texts'
-import { effects } from '../data/effects'
-import { stories } from '../data/stories'
 import { pageMeta } from '../lib/meta'
+import { siteName, useSite } from '../lib/site'
 import { formatDate, readingMinutes } from '../lib/text'
+import { findRedirect, getStory } from '../server/content.server'
 import type { Route } from './+types/story'
 
-export function loader({ params, request }: Route.LoaderArgs) {
-  const index = stories.findIndex((story) => story.slug === params.slug)
-  const story = stories[index]
-  if (!story) throw data(null, { status: 404 })
-
-  const link = (item = stories[-1]) =>
-    item && { slug: item.slug, title: item.title }
+export async function loader({ params, request }: Route.LoaderArgs) {
   const { origin, pathname } = new URL(request.url)
-  return {
-    story,
-    url: origin + pathname,
-    previous: link(stories[index + 1]),
-    next: link(stories[index - 1]),
+  const found = await getStory(params.slug)
+  if (!found) {
+    // O endereço pode ter mudado depois de publicado.
+    const target = await findRedirect(pathname)
+    if (target) throw redirect(target, 301)
+    throw data(null, { status: 404 })
   }
+  return { ...found, url: origin + pathname }
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) =>
+export const meta: Route.MetaFunction = ({ loaderData, matches }) =>
   loaderData
     ? pageMeta({
+        siteName: siteName(matches),
         title: loaderData.story.title,
         description: loaderData.story.summary,
         image: loaderData.story.image,
@@ -63,6 +60,7 @@ function CopyLink({ url }: { url: string }) {
 export default function Story({ loaderData }: Route.ComponentProps) {
   const { story, url, previous, next } = loaderData
   const t = texts.story
+  const { effects } = useSite()
   const encoded = encodeURIComponent(url)
   const text = useRef<HTMLDivElement>(null)
   return (
@@ -82,6 +80,7 @@ export default function Story({ loaderData }: Route.ComponentProps) {
         alt={story.imageAlt}
         width={720}
         height={404}
+        style={{ objectPosition: story.imageFocus }}
         className="mx-auto mt-8 aspect-video w-full max-w-story-image object-cover"
       />
       <p className="mt-4 text-center text-sm text-muted">

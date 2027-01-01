@@ -1,4 +1,4 @@
-import { data } from 'react-router'
+import { data, Form, Link } from 'react-router'
 import { texts } from '../../content/texts'
 import { requireAdmin } from '../../server/auth.server'
 import { getSummary } from '../../server/content.server'
@@ -15,10 +15,18 @@ export default function AdminHome({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <h1 className="sr-only">{texts.admin.title}</h1>
-      <button type="button" disabled className="button w-full text-xl">
+      <Link
+        to="/admin/contos/novo"
+        className="button block text-center text-xl"
+      >
         {t.newStory}
-      </button>
-      <p className="mt-2 text-center text-sm text-muted">{t.soon}</p>
+      </Link>
+      <Form method="post" action="/admin/previa" className="mt-3">
+        <input type="hidden" name="intent" value="on" />
+        <button type="submit" className="field cursor-pointer">
+          {texts.admin.preview.see}
+        </button>
+      </Form>
       <div className="mt-10 grid gap-card-gap sm:grid-cols-2">
         <section className="bg-surface p-6">
           <h2 className="text-2xl">{t.drafts}</h2>
@@ -27,7 +35,11 @@ export default function AdminHome({ loaderData }: Route.ComponentProps) {
           ) : (
             <ul className="mt-3 grid gap-2">
               {loaderData.drafts.map((draft) => (
-                <li key={draft.id}>{draft.titulo}</li>
+                <li key={draft.id}>
+                  <Link to={`/admin/contos/${draft.id}`} className="underline">
+                    {draft.titulo || texts.admin.stories.untitled}
+                  </Link>
+                </li>
               ))}
             </ul>
           )}

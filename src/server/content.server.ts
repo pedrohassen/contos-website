@@ -1,9 +1,11 @@
+import { texts } from '../content/texts'
 import { author } from '../data/author'
 import { effects } from '../data/effects'
 import { stories, type Story } from '../data/stories'
 import { works, type Work, type WorkType } from '../data/works'
 import { searchPattern, toSettings, toStory, toWork } from '../lib/content'
 import type { StoryRow, WorkRow } from '../lib/content'
+import { dayOf, publishDate, readDraft } from '../lib/story-draft'
 import { matches } from '../lib/text'
 import { check, db, imageUrl } from './db.server'
 
@@ -46,12 +48,57 @@ const storyFrom = (row: StoryRow, size: 'grande' | 'mini') =>
 const workFrom = (row: WorkRow, size: 'grande' | 'mini') =>
   toWork(row, row.capa_chave && imageUrl(row.capa_chave, size))
 
-const card = ({ slug, title, image, imageFocus }: Story) => ({
+const card = ({ slug, title, image, imageFocus, badge }: Story) => ({
   slug,
   title,
   image,
   imageFocus,
+  badge,
 })
+
+// Visão do autor: publicados e rascunhos, já com as mudanças não publicadas.
+// Só usar depois de confirmar o login (ver preview.server.ts).
+async function previewStories(): Promise<Story[]> {
+  const rows = check(
+    await db()
+      .from('contos')
+      .select(`${STORY}, id, situacao, rascunho_json`)
+      .in('situacao', ['publicado', 'rascunho']),
+  ) as unknown as (StoryRow & {
+    id: number
+    situacao: string
+    rascunho_json: string | null
+  })[]
+  return rows
+    .map((row) => {
+      const story = storyFrom(row, 'grande')
+      const draft = readDraft(row.rascunho_json)
+      const published = row.situacao === 'publicado'
+      const day =
+        draft?.date ??
+        dayOf(new Date(row.publicado_em ?? new Date().toISOString()))
+      return {
+        ...story,
+        ...(draft && {
+          title: draft.title || texts.admin.stories.untitled,
+          summary: draft.summary,
+          featured: draft.featured,
+          html: draft.html,
+        }),
+        publishedAt: publishDate(day, row.publicado_em),
+        editId: row.id,
+        badge: !published
+          ? texts.admin.preview.draft
+          : draft
+            ? texts.admin.preview.pending
+            : undefined,
+      }
+    })
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+}
+
+// Sem nenhum conto do autor, a visão dele também mostra os marcadores.
+const orPlaceholders = (list: Story[]) => (list.length ? list : stories)
 
 export async function getSite() {
   const rows = check(await db().from('configuracoes').select('chave, valor'))!
@@ -60,7 +107,14 @@ export async function getSite() {
   return toSettings(saved, photo, { author, effects })
 }
 
-export async function getFeatured() {
+const featuredFirst = (list: Story[]) =>
+  [...list]
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
+    .slice(0, 5)
+    .map(card)
+
+export async function getFeatured(preview = false) {
+  if (preview) return featuredFirst(orPlaceholders(await previewStories()))
   const rows = check(
     await db()
       .from('contos')
@@ -71,13 +125,15 @@ export async function getFeatured() {
       .limit(5),
   ) as unknown as StoryRow[]
   if (rows.length) return rows.map((row) => card(storyFrom(row, 'mini')))
-  return [...stories]
-    .sort((a, b) => Number(b.featured) - Number(a.featured))
-    .slice(0, 5)
-    .map(card)
+  return featuredFirst(stories)
 }
 
-export async function listStories(query: string) {
+export async function listStories(query: string, preview = false) {
+  if (preview) {
+    return orPlaceholders(await previewStories())
+      .filter((story) => matches(query, story.title, story.summary))
+      .map(card)
+  }
   let request = publishedStories(STORY)
   const pattern = searchPattern(query)
   if (pattern) request = request.ilike('texto_busca', pattern)
@@ -90,7 +146,22 @@ export async function listStories(query: string) {
     .map(card)
 }
 
-export async function getStory(slug: string) {
+function withNeighbors(list: Story[], slug: string) {
+  const index = list.findIndex((item) => item.slug === slug)
+  const story = list[index]
+  if (!story) return null
+  const link = (item?: Story) => item && { slug: item.slug, title: item.title }
+  return {
+    story,
+    previous: link(list[index + 1]),
+    next: index > 0 ? link(list[index - 1]) : undefined,
+  }
+}
+
+export async function getStory(slug: string, preview = false) {
+  if (preview) {
+    return withNeighbors(orPlaceholders(await previewStories()), slug)
+  }
   // A lista na ordem de publicação dá o conto anterior e o próximo.
   let list = check(await publishedStories('slug, titulo')) as unknown as {
     slug: string

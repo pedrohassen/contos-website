@@ -5,10 +5,12 @@ import { texts } from '../content/texts'
 import { pageMeta } from '../lib/meta'
 import { siteName, useSite } from '../lib/site'
 import { getFeatured } from '../server/content.server'
+import { previewing } from '../server/preview.server'
 import type { Route } from './+types/home'
 
 export async function loader({ request }: Route.LoaderArgs) {
-  return { featured: await getFeatured(), url: request.url }
+  const { preview } = await previewing(request)
+  return { featured: await getFeatured(preview), url: request.url }
 }
 
 export const meta: Route.MetaFunction = ({ loaderData, matches }) =>

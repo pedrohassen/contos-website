@@ -1,4 +1,4 @@
-import { data, Form, isRouteErrorResponse, Outlet } from 'react-router'
+import { data, Form, isRouteErrorResponse, NavLink, Outlet } from 'react-router'
 import { LoginForm } from '../../components/LoginForm'
 import { texts } from '../../content/texts'
 import { requireAdmin } from '../../server/auth.server'
@@ -13,6 +13,9 @@ export const meta = () => [
   { title: texts.admin.title },
   { name: 'robots', content: 'noindex' },
 ]
+
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  `py-2 ${isActive ? 'text-accent' : ''}`
 
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   return (
@@ -33,7 +36,15 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
       </header>
-      <main className="wrap py-10">
+      <nav className="wrap flex gap-6 pt-4 text-sm uppercase">
+        <NavLink to="/admin" end className={navClass}>
+          {texts.admin.nav.home}
+        </NavLink>
+        <NavLink to="/admin/contos" className={navClass}>
+          {texts.admin.nav.stories}
+        </NavLink>
+      </nav>
+      <main className="wrap py-8">
         <Outlet />
       </main>
     </div>

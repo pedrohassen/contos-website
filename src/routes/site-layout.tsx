@@ -1,11 +1,13 @@
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, useLocation, useRouteLoaderData } from 'react-router'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { Newsletter } from '../components/Newsletter'
+import { PreviewBar } from '../components/PreviewBar'
 import { texts } from '../content/texts'
 
 export default function SiteLayout() {
   const { pathname } = useLocation()
+  const preview = useRouteLoaderData<{ preview: boolean }>('root')?.preview
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -14,6 +16,7 @@ export default function SiteLayout() {
       >
         {texts.skip}
       </a>
+      {preview && <PreviewBar />}
       <Header pathname={pathname} />
       <main id="conteudo" className="flex flex-1 flex-col">
         <Outlet />

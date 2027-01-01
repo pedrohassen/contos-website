@@ -369,3 +369,13 @@
     transition: none !important;
   }
 }
+
+@layer components {
+  .editor-area {
+    min-height: 24rem;
+    padding: 1.25rem;
+  }
+  .editor-area:focus-visible {
+    outline: 2px solid var(--color-accent);
+  }
+}

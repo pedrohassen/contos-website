@@ -1,0 +1,20 @@
+/* Identidade visual do site: mudar aqui muda o site inteiro. */
+@theme {
+  --color-accent: #ff4242;
+  --color-accent-strong: #d32626;
+  --color-page: #141414;
+  --color-band: #000000;
+  --color-surface: #1c1c1c;
+  --color-ink: #ffffff;
+  --color-soft: #e6e6e6;
+  --color-muted: #b3b3b3;
+  --color-night: #070b0d;
+
+  --font-title: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-sans: Arial, system-ui, sans-serif;
+
+  --text-page-title: clamp(3rem, 9vw, 5.5rem);
+  --container-site: 1080px;
+  --spacing-card-gap: 30px;
+  --spacing-story-image: 720px;
+}

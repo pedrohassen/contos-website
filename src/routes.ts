@@ -1,0 +1,22 @@
+import {
+  index,
+  layout,
+  route,
+  type RouteConfig,
+} from '@react-router/dev/routes'
+
+export default [
+  layout('routes/site-layout.tsx', [
+    index('routes/home.tsx'),
+    route('contos', 'routes/stories.tsx'),
+    route('contos/:slug', 'routes/story.tsx'),
+    route('livros', 'routes/works.tsx', { id: 'books' }),
+    route('livros/:slug', 'routes/work.tsx', { id: 'book' }),
+    route('gibis', 'routes/works.tsx', { id: 'comics' }),
+    route('gibis/:slug', 'routes/work.tsx', { id: 'comic' }),
+    route('sobre', 'routes/about.tsx'),
+    route('contato', 'routes/contact.tsx'),
+    route('privacidade', 'routes/privacy.tsx'),
+  ]),
+  route('admin', 'routes/admin.tsx'),
+] satisfies RouteConfig

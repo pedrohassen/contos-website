@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import type { Story } from '../data/stories'
 
 type Props = {
-  story: Pick<Story, 'slug' | 'title' | 'image'>
+  story: Pick<Story, 'slug' | 'title' | 'image' | 'imageFocus'>
   home?: boolean
 }
 
@@ -18,6 +18,7 @@ export function StoryCard({ story, home = false }: Props) {
         alt=""
         width={640}
         height={360}
+        style={{ objectPosition: story.imageFocus }}
         className="aspect-video w-full object-cover"
       />
       <span

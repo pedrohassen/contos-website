@@ -4,6 +4,7 @@ export type Story = {
   summary: string
   image: string
   imageAlt: string
+  imageFocus?: string
   publishedAt: string
   featured: boolean
   html: string

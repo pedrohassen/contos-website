@@ -73,8 +73,30 @@ export const texts = {
   },
   admin: {
     title: 'Painel do autor',
-    body: 'O painel ainda está em construção.',
-    home: 'Voltar ao site',
+    home: 'Ver o site',
+    logout: 'Sair',
+    login: {
+      title: 'Entrar no painel',
+      google: 'Entrar com Google',
+      or: 'ou com e-mail e senha',
+      email: 'E-mail',
+      password: 'Senha',
+      submit: 'Entrar',
+      errors: {
+        credentials: 'E-mail ou senha incorretos.',
+        denied: 'Este e-mail não tem acesso ao painel.',
+        google: 'Não foi possível entrar com o Google. Tente de novo.',
+      },
+    },
+    dashboard: {
+      newStory: 'Escrever novo conto',
+      soon: 'O editor chega na próxima etapa.',
+      drafts: 'Rascunhos',
+      noDrafts: 'Nenhum rascunho.',
+      messages: 'Mensagens',
+      unread: (total: number) =>
+        total === 1 ? '1 mensagem não lida' : `${total} mensagens não lidas`,
+    },
   },
   notFound: {
     title: 'Página não encontrada',

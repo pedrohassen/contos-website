@@ -170,3 +170,21 @@ export async function listPublished() {
   ) as unknown as Pick<WorkRow, 'tipo' | 'slug'>[]
   return { stories: storyRows, works: workRows }
 }
+
+// Tela inicial do painel. Só chamar depois de requireAdmin.
+export async function getSummary() {
+  const drafts = check(
+    await db()
+      .from('contos')
+      .select('id, titulo')
+      .eq('situacao', 'rascunho')
+      .order('atualizado_em', { ascending: false })
+      .limit(10),
+  ) as unknown as { id: number; titulo: string }[]
+  const messages = await db()
+    .from('mensagens')
+    .select('id', { count: 'exact', head: true })
+    .eq('lida', false)
+  check(messages)
+  return { drafts, unread: messages.count ?? 0 }
+}

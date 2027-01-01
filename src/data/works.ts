@@ -1,0 +1,34 @@
+export type WorkType = 'livro' | 'gibi'
+
+export type Work = {
+  type: WorkType
+  slug: string
+  title: string
+  synopsis: string[]
+  cover: string
+  coverAlt: string
+  buttonText: string
+  buttonUrl: string
+}
+
+// Apenas marcadores de posição: livros e gibis são cadastrados pelo autor, no painel.
+const placeholder = (type: WorkType, number: number): Work => {
+  const title = `Título do ${type} ${number}`
+  return {
+    type,
+    slug: `${type}-${number}`,
+    title,
+    synopsis: [`Aqui entra a sinopse do ${type}, escrita pelo autor.`],
+    cover: '/art/capa.svg',
+    coverAlt: `Espaço reservado para a capa de ${title}`,
+    buttonText: 'Baixe grátis aqui',
+    buttonUrl: 'https://example.com/',
+  }
+}
+
+export const works: Work[] = [
+  placeholder('livro', 1),
+  placeholder('livro', 2),
+  placeholder('livro', 3),
+  placeholder('gibi', 1),
+]

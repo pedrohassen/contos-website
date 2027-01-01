@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextLight, RED_CHANCE } from './lights'
+import { MAX_RED_GAP, nextLight, RED_CHANCE, redChance } from './lights'
 
 describe('luzes da página inicial', () => {
   it('não repete o lugar, fica na tela e não pisca rápido demais', () => {
@@ -13,6 +13,22 @@ describe('luzes da página inicial', () => {
       expect(light.duration).toBeGreaterThanOrEqual(1000)
       expect(light.duration).toBeLessThanOrEqual(light.red ? 4160 : 3200)
       previous = light.x
+    }
+  })
+
+  it('não passa de 15 segundos sem uma vermelha', () => {
+    let now = 0
+    let lastRed = 0
+    let wasRed = true
+    for (let i = 0; i < 5000; i++) {
+      const light = nextLight(50, redChance(now - lastRed, wasRed))
+      if (light.red) {
+        expect(wasRed && i > 0).toBe(false)
+        expect(now - lastRed).toBeLessThanOrEqual(MAX_RED_GAP)
+        lastRed = now
+      }
+      wasRed = light.red
+      now += light.duration + light.pause
     }
   })
 

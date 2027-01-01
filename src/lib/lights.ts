@@ -1,6 +1,10 @@
 // Sorteio das lâmpadas da página inicial: cor, lugar, ritmo e pausa.
 // Branco quente é o normal; o vermelho é raro, para surpreender.
 export const RED_CHANCE = 0.11
+// Tempo máximo entre uma vermelha e a seguinte, em milissegundos.
+export const MAX_RED_GAP = 15000
+// Pausa no escuro depois de cada luz.
+const PAUSE = [500, 2000] as const
 // A vermelha fica mais tempo acesa e só usa os ritmos que mais engasgam.
 const RED_STRETCH = 1.3
 // Faixa de duração de cada ritmo, em milissegundos: [mínima, máxima].
@@ -49,6 +53,16 @@ export function nextLight(
     rhythm,
     duration:
       (shortest + random() * (longest - shortest)) * (red ? RED_STRETCH : 1),
-    pause: 500 + random() * 1500,
+    pause: PAUSE[0] + random() * (PAUSE[1] - PAUSE[0]),
   }
+}
+
+const longestWhite =
+  Math.max(...Object.values(rhythms).map(([, longest]) => longest)) + PAUSE[1]
+
+// Nunca duas vermelhas seguidas. Se mais uma branca fosse estourar o tempo
+// máximo, a próxima é vermelha; antes disso, vale o sorteio.
+export function redChance(sinceRed: number, wasRed: boolean) {
+  if (wasRed) return 0
+  return sinceRed + longestWhite >= MAX_RED_GAP ? 1 : RED_CHANCE
 }

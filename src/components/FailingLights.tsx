@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { nextLight, RED_CHANCE, type Light } from '../lib/lights'
+import { nextLight, redChance, type Light } from '../lib/lights'
 
 // Triângulos da malha que falham como lâmpadas com defeito, um de cada vez.
 // Cada um encaixa na grade de 120 x 208 px desenhada em `.night`.
@@ -14,8 +14,11 @@ export function FailingLights({ onlyRed = false }) {
     let id = 0
     // Começa "depois de uma vermelha", para a primeira ser sempre branca.
     let wasRed = true
+    let lastRed = Date.now()
     const turnOn = () => {
-      const next = nextLight(x, onlyRed ? 1 : wasRed ? 0 : RED_CHANCE)
+      const chance = redChance(Date.now() - lastRed, wasRed)
+      const next = nextLight(x, onlyRed ? 1 : chance)
+      if (next.red) lastRed = Date.now()
       x = next.x
       wasRed = next.red
       setLight({ ...next, id: id++ })

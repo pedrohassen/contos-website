@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { imagePath } from '../lib/image'
 
 // Único lugar que conhece o Supabase: trocar de serviço mexe só em src/server.
 let client: SupabaseClient | undefined
@@ -18,10 +19,9 @@ export function db() {
   return client
 }
 
-// Imagens são guardadas como <chave>/grande.webp e <chave>/mini.webp.
+// Imagens são guardadas como <id>/grande.webp e <id>/mini.webp (ou .jpg).
 export const imageUrl = (key: string, size: 'grande' | 'mini') =>
-  db().storage.from('imagens').getPublicUrl(`${key}/${size}.webp`).data
-    .publicUrl
+  db().storage.from('imagens').getPublicUrl(imagePath(key, size)).data.publicUrl
 
 // Interrompe a página com erro quando a consulta falha, sem esconder o motivo.
 export function check<T>(result: {

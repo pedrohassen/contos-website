@@ -84,6 +84,11 @@ async function previewStories(): Promise<Story[]> {
           summary: draft.summary,
           featured: draft.featured,
           html: draft.html,
+          image: draft.image
+            ? imageUrl(draft.image, 'grande')
+            : '/art/conto.svg',
+          imageAlt: draft.imageAlt,
+          imageFocus: `${draft.focusX * 100}% ${draft.focusY * 100}%`,
         }),
         publishedAt: publishDate(day, row.publicado_em),
         editId: row.id,

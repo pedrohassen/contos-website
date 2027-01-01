@@ -16,13 +16,13 @@ export default function SiteLayout() {
       >
         {texts.skip}
       </a>
-      {preview && <PreviewBar />}
       <Header pathname={pathname} />
       <main id="conteudo" className="flex flex-1 flex-col">
         <Outlet />
       </main>
       <Newsletter />
       <Footer />
+      {preview && <PreviewBar key={pathname} />}
     </div>
   )
 }

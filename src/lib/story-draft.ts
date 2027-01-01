@@ -1,3 +1,5 @@
+import { isImageKey } from './image'
+
 // O que o autor edita num conto. Num conto já publicado, isto fica guardado à
 // parte e só vai para o público em "Atualizar".
 export type Draft = {
@@ -6,7 +8,14 @@ export type Draft = {
   featured: boolean
   date: string // aaaa-mm-dd, no fuso de São Paulo
   html: string
+  image: string // chave no armazenamento, ou vazio
+  imageAlt: string
+  focusX: number // ponto central do corte, de 0 a 1
+  focusY: number
 }
+
+const ratio = (value: unknown) =>
+  typeof value === 'number' && value >= 0 && value <= 1 ? value : 0.5
 
 const text = (value: unknown, max: number) =>
   typeof value === 'string' ? value.slice(0, max) : ''
@@ -21,6 +30,10 @@ export function parseDraft(value: unknown): Draft | null {
     featured: input.featured === true,
     date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : dayOf(new Date()),
     html: text(input.html, 500_000),
+    image: isImageKey(text(input.image, 60)) ? text(input.image, 60) : '',
+    imageAlt: text(input.imageAlt, 200),
+    focusX: ratio(input.focusX),
+    focusY: ratio(input.focusY),
   }
 }
 

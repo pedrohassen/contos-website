@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cleanHtml } from '../server/sanitize.server'
+import { imagePath, sniffImage } from './image'
 import { slugify, uniqueSlug } from './slug'
 import { isBlank, parseDraft, publishDate } from './story-draft'
 
@@ -41,5 +42,22 @@ describe('rascunho', () => {
     expect(publishDate('2026-05-01', before, now)).toBe(
       '2026-05-01T15:00:00.000Z',
     )
+  })
+})
+
+describe('imagem', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text)
+
+  it('reconhece o formato pelo conteúdo e recusa SVG', () => {
+    expect(sniffImage(bytes('RIFF0000WEBP'))).toBe('webp')
+    expect(sniffImage(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe('jpg')
+    expect(sniffImage(bytes('<svg xmlns="x">'))).toBeNull()
+  })
+
+  it('não aceita chave com caminho', () => {
+    const id = '123e4567-e89b-12d3-a456-426614174000'
+    expect(parseDraft({ image: `${id}.webp` })?.image).toBe(`${id}.webp`)
+    expect(parseDraft({ image: '../outra.webp' })?.image).toBe('')
+    expect(imagePath(`${id}.jpg`, 'mini')).toBe(`${id}/mini.jpg`)
   })
 })

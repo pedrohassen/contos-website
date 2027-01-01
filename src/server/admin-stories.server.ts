@@ -16,10 +16,14 @@ type Row = {
   situacao: 'rascunho' | 'publicado' | 'lixeira'
   publicado_em: string | null
   rascunho_json: string | null
+  imagem_chave: string | null
+  imagem_alt: string | null
+  imagem_foco_x: number
+  imagem_foco_y: number
 }
 
 const COLUMNS =
-  'id, slug, titulo, resumo, conteudo_html, destaque, situacao, publicado_em, rascunho_json'
+  'id, slug, titulo, resumo, conteudo_html, destaque, situacao, publicado_em, rascunho_json, imagem_chave, imagem_alt, imagem_foco_x, imagem_foco_y'
 
 async function find(id: number) {
   return check(
@@ -35,6 +39,10 @@ const editing = (row: Row): Draft =>
     featured: row.destaque,
     date: dayOf(row.publicado_em ? new Date(row.publicado_em) : new Date()),
     html: row.conteudo_html,
+    image: row.imagem_chave ?? '',
+    imageAlt: row.imagem_alt ?? '',
+    focusX: row.imagem_foco_x,
+    focusY: row.imagem_foco_y,
   }
 
 const state = (row: Row) => ({
@@ -123,6 +131,7 @@ export async function publish(id: number | undefined, draft: Draft) {
   const html = cleanHtml(draft.html)
   if (!draft.title.trim()) return { error: 'title' as const }
   if (isBlank(html)) return { error: 'text' as const }
+  if (draft.image && !draft.imageAlt.trim()) return { error: 'alt' as const }
 
   const target = id ?? (await saveDraft(undefined, draft))?.id
   const row = target === undefined ? null : await find(target)
@@ -142,6 +151,10 @@ export async function publish(id: number | undefined, draft: Draft) {
         resumo: draft.summary.trim() || null,
         destaque: draft.featured,
         conteudo_html: html,
+        imagem_chave: draft.image || null,
+        imagem_alt: draft.imageAlt.trim() || null,
+        imagem_foco_x: draft.focusX,
+        imagem_foco_y: draft.focusY,
         minutos_leitura: readingMinutes(html),
         publicado_em: publishDate(draft.date, row.publicado_em),
         situacao: 'publicado',

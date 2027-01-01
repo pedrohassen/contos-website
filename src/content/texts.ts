@@ -91,6 +91,7 @@ export const texts = {
     nav: { home: 'Início', stories: 'Contos' },
     preview: {
       see: 'Ver como vai ficar',
+      badge: 'Rascunhos',
       notice: 'Só você está vendo os rascunhos.',
       exit: 'Ver como o público vê',
       panel: 'Voltar ao painel',
@@ -130,7 +131,6 @@ export const texts = {
       summary: 'Resumo curto (opcional)',
       date: 'Data',
       featured: 'Destaque na página inicial',
-      imageSoon: 'A imagem do conto entra na próxima etapa.',
       toolbar: 'Formatação',
       bold: 'Negrito',
       italic: 'Itálico',
@@ -155,6 +155,7 @@ export const texts = {
       errors: {
         title: 'Escreva um título antes de publicar.',
         text: 'Escreva o texto antes de publicar.',
+        alt: 'Descreva a imagem antes de publicar.',
         missing: 'Este conto está na lixeira ou não existe mais.',
         invalid: 'Não foi possível salvar.',
         failed: 'Não foi possível salvar. Tente de novo.',
@@ -163,6 +164,23 @@ export const texts = {
         `Há um texto das ${time} guardado neste navegador que não foi salvo.`,
       recover: 'Recuperar',
       discardCopy: 'Descartar a cópia',
+    },
+    image: {
+      legend: 'Imagem do conto',
+      choose: 'Escolher imagem (JPG, PNG ou WebP, até 10 MB)',
+      replace: 'Trocar a imagem',
+      sending: 'Enviando a imagem...',
+      sent: 'Imagem enviada.',
+      tooBig: 'A imagem passa de 10 MB. Escolha uma menor.',
+      wrongType: 'Use uma imagem JPG, PNG ou WebP.',
+      failed: 'Não foi possível enviar a imagem. Tente de novo.',
+      cropHelp:
+        'Assim ela aparece no card. Clique no ponto que não pode ser cortado.',
+      focusX: 'Posição horizontal',
+      focusY: 'Posição vertical',
+      alt: 'Descrição da imagem',
+      altHelp: 'O que se vê nela, para quem não pode enxergar.',
+      remove: 'Tirar a imagem',
     },
     dashboard: {
       newStory: 'Escrever novo conto',

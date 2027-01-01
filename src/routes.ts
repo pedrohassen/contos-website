@@ -25,6 +25,7 @@ export default [
   ]),
   route('admin/previa', 'routes/admin/preview.ts'),
   route('admin/api/contos', 'routes/admin/api-stories.ts'),
+  route('admin/api/imagens', 'routes/admin/api-images.ts'),
   route('admin/entrar', 'routes/admin/login.tsx'),
   route('admin/entrar/google', 'routes/admin/google.ts'),
   route('admin/auth/callback', 'routes/admin/callback.ts'),

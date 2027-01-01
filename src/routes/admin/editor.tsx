@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { data, Link, redirect, useSubmit } from 'react-router'
 import { Editor } from '../../components/Editor'
+import { ImageField } from '../../components/ImageField'
 import { texts } from '../../content/texts'
 import { dayOf, type Draft } from '../../lib/story-draft'
 import type { StoryState } from '../../server/admin-stories.server'
 import { getAdminStory } from '../../server/admin-stories.server'
 import { requireAdmin } from '../../server/auth.server'
+import { imageUrl } from '../../server/db.server'
 import type { Route } from './+types/editor'
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -17,13 +19,18 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       featured: false,
       date: dayOf(new Date()),
       html: '',
+      image: '',
+      imageAlt: '',
+      focusX: 0.5,
+      focusY: 0.5,
     }
-    return data({ story: null, draft }, { headers })
+    return data({ story: null, draft, image: '' }, { headers })
   }
   const found = await getAdminStory(Number(params.id) || 0)
   if (!found) throw redirect('/admin/contos', { headers })
   const { draft, ...story } = found
-  return data({ story: story as StoryState | null, draft }, { headers })
+  const image = draft.image ? imageUrl(draft.image, 'grande') : ''
+  return data({ story: story as StoryState | null, draft, image }, { headers })
 }
 
 const t = texts.admin.editor
@@ -50,10 +57,13 @@ const hour = (date: Date) =>
 function StoryForm({
   story: initial,
   draft: saved,
+  image,
 }: {
   story: StoryState | null
   draft: Draft
+  image: string
 }) {
+  const [picture, setPicture] = useState(image)
   const [draft, setDraft] = useState(saved)
   const [story, setStory] = useState(initial)
   const [message, setMessage] = useState('')
@@ -232,6 +242,13 @@ function StoryForm({
         />
       </div>
 
+      <ImageField
+        value={draft}
+        url={picture}
+        onChange={change}
+        onUpload={setPicture}
+      />
+
       <label className="grid gap-1">
         {t.summary}
         <textarea
@@ -263,7 +280,6 @@ function StoryForm({
           {t.featured}
         </label>
       </div>
-      <p className="text-sm text-muted">{t.imageSoon}</p>
 
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-surface bg-page py-4">
         <button

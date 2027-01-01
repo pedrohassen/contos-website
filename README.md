@@ -35,6 +35,8 @@ npx supabase db push --remote --include-seed
 
 Os exemplos são só para desenvolvimento: em produção, rode sem `--include-seed`.
 
+Para recuperar o conteúdo a partir de um backup do painel, veja [como restaurar](docs/restaurar-backup.md).
+
 ## Verificações
 
 ```bash

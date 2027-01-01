@@ -375,8 +375,12 @@
     min-height: 24rem;
     padding: 1.25rem;
   }
+  /* O foco do texto aparece na borda da caixa, sem passar para fora. */
   .editor-area:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: none;
+  }
+  .editor-box:has(.editor-area:focus) {
+    border-color: var(--color-ink);
   }
 }
 

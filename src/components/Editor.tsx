@@ -66,7 +66,7 @@ export function Editor({ initial, onChange }: Props) {
   ] as const
 
   return (
-    <div className="border border-[#8a8a8a] bg-band">
+    <div className="editor-box border border-[#8a8a8a] bg-band">
       <div
         role="toolbar"
         aria-label={t.toolbar}

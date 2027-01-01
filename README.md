@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-Antes, crie um projeto no Supabase para desenvolvimento, copie `.env.example` para `.env.local` e preencha os dois valores. Depois crie as tabelas, com os dados de exemplo:
+Antes, crie um projeto no Supabase para desenvolvimento, copie `.env.example` para `.env.local` e preencha os valores. Para entrar no painel (`/admin`), crie o seu usuário em Authentication, desligue o cadastro público e, para o botão do Google, ative o provedor. Depois crie as tabelas, com os dados de exemplo:
 
 ```bash
 npx supabase login

@@ -1,7 +1,9 @@
 import { reactRouter } from '@react-router/dev/vite'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
-export default defineConfig({
-  plugins: [tailwindcss(), reactRouter()],
+export default defineConfig(({ mode }) => {
+  // Lê o .env.local para o servidor. Sem o prefixo VITE_, nada vai ao navegador.
+  Object.assign(process.env, loadEnv(mode, process.cwd(), 'SUPABASE_'))
+  return { plugins: [tailwindcss(), reactRouter()] }
 })

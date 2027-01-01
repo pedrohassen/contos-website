@@ -19,6 +19,7 @@ export default [
     route('privacidade', 'routes/privacy.tsx'),
   ]),
   route('newsletter', 'routes/newsletter.ts'),
+  route('manter-ativo', 'routes/keep-alive.ts'),
   route('admin', 'routes/admin/layout.tsx', [
     index('routes/admin/home.tsx'),
     route('contos', 'routes/admin/stories.tsx'),

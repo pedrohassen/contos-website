@@ -57,14 +57,23 @@ export const texts = {
     message: 'Mensagem',
     send: 'Enviar mensagem',
     facebook: 'Facebook',
+    sent: 'Mensagem enviada. Obrigado!',
   },
   newsletter: {
     title: 'Cadastre seu e-mail e receba as novidades.',
     label: 'Seu e-mail',
     placeholder: 'digite seu e-mail aqui',
     button: 'Cadastrar meu e-mail',
+    sent: 'Pronto! Seu e-mail está na lista.',
+    consent: 'Ao cadastrar, você aceita receber novidades. Veja',
   },
-  notYet: 'O envio ainda não está disponível nesta demonstração.',
+  formErrors: {
+    invalid: 'Confira os campos e tente de novo.',
+    robot: 'Não conseguimos confirmar que você é uma pessoa. Tente de novo.',
+    limit: 'Muitos envios em pouco tempo. Tente mais tarde.',
+    failed: 'Não foi possível enviar agora. Tente de novo mais tarde.',
+  },
+  needsScript: 'Para enviar, ative o JavaScript do navegador.',
   footer: {
     rights: (year: number, name: string) =>
       `© ${year} ${name}. Todos os direitos reservados.`,
@@ -94,6 +103,31 @@ export const texts = {
       books: 'Livros',
       comics: 'Gibis',
       settings: 'Configurações',
+      messages: 'Mensagens',
+      newsletter: 'Newsletter',
+    },
+    messages: {
+      title: 'Mensagens',
+      empty: 'Nenhuma mensagem ainda.',
+      unread: 'não lida',
+      markRead: 'Marcar como lida',
+      markUnread: 'Marcar como não lida',
+      remove: 'Excluir',
+      confirmRemove:
+        'Excluir esta mensagem para sempre? Não há como recuperar.',
+    },
+    subscribers: {
+      title: 'Newsletter',
+      total: (total: number) =>
+        total === 1 ? '1 e-mail cadastrado' : `${total} e-mails cadastrados`,
+      export: 'Baixar a lista (CSV)',
+      help: 'Para escrever a todos, copie os e-mails e cole no campo Cco (cópia oculta) do seu e-mail. Assim ninguém vê o endereço dos outros.',
+      copyAll: 'Copiar todos os e-mails',
+      copied: 'E-mails copiados. Cole no campo Cco.',
+      copyFailed: 'Não foi possível copiar. Baixe a lista.',
+      write: 'Escrever',
+      remove: 'Remover',
+      confirmRemove: (email: string) => `Remover ${email} da lista?`,
     },
     works: {
       livro: {
@@ -266,6 +300,7 @@ export const texts = {
       drafts: 'Rascunhos',
       noDrafts: 'Nenhum rascunho.',
       messages: 'Mensagens',
+      seeMessages: 'Ver mensagens',
       unread: (total: number) =>
         total === 1 ? '1 mensagem não lida' : `${total} mensagens não lidas`,
     },
@@ -278,12 +313,20 @@ export const texts = {
   error: { title: 'Algo deu errado', body: 'Tente recarregar a página.' },
   privacy: [
     {
-      title: 'O que será guardado',
-      body: 'Quando os formulários estiverem ativos: o e-mail de quem se cadastrar para receber novidades e, no contato, o nome, o e-mail, o telefone (se informado), o assunto e a mensagem.',
+      title: 'O que é guardado',
+      body: 'O e-mail de quem se cadastra para receber novidades e, no contato, o nome, o e-mail, o telefone (se informado), o assunto e a mensagem.',
     },
     {
       title: 'Para que serve',
       body: 'Somente para enviar as novidades e responder às mensagens. Nada é vendido ou repassado para publicidade.',
+    },
+    {
+      title: 'Proteção contra robôs',
+      body: 'Os formulários usam o Turnstile, da Cloudflare, que analisa dados do navegador para saber se quem envia é uma pessoa. Para limitar abusos, o site guarda por cerca de um dia um código derivado do endereço IP, sem o endereço em si.',
+    },
+    {
+      title: 'Onde ficam',
+      body: 'Os dados ficam em serviços de hospedagem e banco de dados contratados para o site, e só o autor e quem administra o site têm acesso.',
     },
     {
       title: 'Como pedir a exclusão',

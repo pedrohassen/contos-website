@@ -10,7 +10,7 @@ A casa de um escritor de contos de suspense, horror e fantasia: um lugar para le
 - Página sobre o autor e formulário de contato
 - Cadastro para receber novidades
 
-Está em desenvolvimento. O autor já publica pelo painel (`/admin`) contos, livros e gibis, com imagens, e faz backup. Próximas etapas: envio dos formulários e publicação do site. Os textos e as imagens atuais são de exemplo.
+Está em desenvolvimento. O autor já publica pelo painel (`/admin`) contos, livros e gibis, com imagens, faz backup e lê as mensagens do contato e os inscritos da newsletter. Próxima etapa: publicação do site. Os textos e as imagens atuais são de exemplo.
 
 ## Tecnologias
 

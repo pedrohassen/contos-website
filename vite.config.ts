@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
   // Lê o .env.local para o servidor. Sem o prefixo VITE_, nada vai ao navegador.
   Object.assign(
     process.env,
-    loadEnv(mode, process.cwd(), ['SUPABASE_', 'ADMIN_']),
+    loadEnv(mode, process.cwd(), ['SUPABASE_', 'ADMIN_', 'TURNSTILE_']),
   )
   return { plugins: [tailwindcss(), reactRouter()] }
 })

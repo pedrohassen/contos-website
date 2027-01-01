@@ -47,6 +47,9 @@ export default function AdminHome({ loaderData }: Route.ComponentProps) {
         <section className="bg-surface p-6">
           <h2 className="text-2xl">{t.messages}</h2>
           <p className="mt-3 text-soft">{t.unread(loaderData.unread)}</p>
+          <Link to="/admin/mensagens" className="mt-2 inline-block underline">
+            {t.seeMessages}
+          </Link>
         </section>
       </div>
     </>

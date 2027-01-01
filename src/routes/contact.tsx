@@ -1,9 +1,17 @@
+import { data } from 'react-router'
+import { Turnstile } from '../components/Turnstile'
+import { useProtectedForm } from '../components/useProtectedForm'
 import { texts } from '../content/texts'
 import { pageMeta } from '../lib/meta'
 import { siteName, useSite } from '../lib/site'
+import { receiveContact } from '../server/public-forms.server'
 import type { Route } from './+types/contact'
 
 export const loader = ({ request }: Route.LoaderArgs) => ({ url: request.url })
+
+export async function action({ request }: Route.ActionArgs) {
+  return data({ result: await receiveContact(request) })
+}
 
 export const meta: Route.MetaFunction = ({ loaderData, matches }) =>
   pageMeta({
@@ -51,6 +59,8 @@ const fields = [
 
 export default function Contact() {
   const { author } = useSite()
+  const { fetcher, form, result, started, round, setToken, start, disabled } =
+    useProtectedForm()
   return (
     <div className="wrap pt-8 pb-24">
       <h1 className="text-page-title">{texts.pages.contact.title}</h1>
@@ -66,7 +76,12 @@ export default function Contact() {
         </a>
       </p>
 
-      <form className="mx-auto mt-12 grid max-w-xl gap-4">
+      <fetcher.Form
+        ref={form}
+        method="post"
+        onFocus={start}
+        className="mx-auto mt-12 grid max-w-xl gap-4"
+      >
         <h2 className="text-center text-4xl">{t.formTitle}</h2>
         {fields.map((field) => (
           <label key={field.name} className="grid gap-1">
@@ -91,11 +106,17 @@ export default function Contact() {
             className="field"
           />
         </label>
-        <button type="submit" disabled className="button">
+        {started && <Turnstile key={round} onToken={setToken} />}
+        <button type="submit" disabled={disabled} className="button">
           {t.send}
         </button>
-        <p className="text-sm text-muted">{texts.notYet}</p>
-      </form>
+        <p role="status" className="text-center text-soft">
+          {result && (result === 'sent' ? t.sent : texts.formErrors[result])}
+        </p>
+        <noscript>
+          <p className="text-sm text-muted">{texts.needsScript}</p>
+        </noscript>
+      </fetcher.Form>
     </div>
   )
 }

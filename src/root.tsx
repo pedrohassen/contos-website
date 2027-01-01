@@ -16,6 +16,7 @@ import { faviconHref } from './lib/favicon'
 import { useSite } from './lib/site'
 import { getSite } from './server/content.server'
 import { previewing } from './server/preview.server'
+import { turnstileSiteKey } from './server/turnstile.server'
 import styles from './styles/index.css?url'
 
 export const links: Route.LinksFunction = () => [
@@ -25,7 +26,10 @@ export const links: Route.LinksFunction = () => [
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { preview, headers } = await previewing(request)
-  return data({ ...(await getSite()), preview }, { headers })
+  return data(
+    { ...(await getSite()), preview, turnstileKey: turnstileSiteKey() },
+    { headers },
+  )
 }
 
 export function Layout({ children }: { children: ReactNode }) {

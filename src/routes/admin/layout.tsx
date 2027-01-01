@@ -49,6 +49,12 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         <NavLink to="/admin/gibis" className={navClass}>
           {texts.admin.nav.comics}
         </NavLink>
+        <NavLink to="/admin/mensagens" className={navClass}>
+          {texts.admin.nav.messages}
+        </NavLink>
+        <NavLink to="/admin/newsletter" className={navClass}>
+          {texts.admin.nav.newsletter}
+        </NavLink>
         <NavLink to="/admin/config" className={navClass}>
           {texts.admin.nav.settings}
         </NavLink>

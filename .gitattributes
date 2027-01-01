@@ -1,0 +1,7 @@
+# Line endings deterministas: tudo LF no repo.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff2 binary

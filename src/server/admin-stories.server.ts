@@ -3,7 +3,7 @@ import { slugify, uniqueSlug } from '../lib/slug'
 import { dayOf, isBlank, publishDate, readDraft } from '../lib/story-draft'
 import type { Draft } from '../lib/story-draft'
 import { readingMinutes } from '../lib/text'
-import { check, db } from './db.server'
+import { check, db, imageUrl } from './db.server'
 import { cleanHtml } from './sanitize.server'
 
 type Row = {
@@ -20,10 +20,11 @@ type Row = {
   imagem_alt: string | null
   imagem_foco_x: number
   imagem_foco_y: number
+  imagem_inteira: boolean
 }
 
 const COLUMNS =
-  'id, slug, titulo, resumo, conteudo_html, destaque, situacao, publicado_em, rascunho_json, imagem_chave, imagem_alt, imagem_foco_x, imagem_foco_y'
+  'id, slug, titulo, resumo, conteudo_html, destaque, situacao, publicado_em, rascunho_json, imagem_chave, imagem_alt, imagem_foco_x, imagem_foco_y, imagem_inteira'
 
 async function find(id: number) {
   return check(
@@ -43,6 +44,7 @@ const editing = (row: Row): Draft =>
     imageAlt: row.imagem_alt ?? '',
     focusX: row.imagem_foco_x,
     focusY: row.imagem_foco_y,
+    imageWhole: row.imagem_inteira,
   }
 
 const state = (row: Row) => ({
@@ -64,7 +66,8 @@ export async function listAdminStories(trash: boolean) {
   ) as unknown as Row[]
   return rows.map((row) => {
     const draft = editing(row)
-    return { ...state(row), title: draft.title, date: draft.date }
+    const image = draft.image ? imageUrl(draft.image, 'mini') : ''
+    return { ...state(row), title: draft.title, date: draft.date, image }
   })
 }
 
@@ -155,6 +158,7 @@ export async function publish(id: number | undefined, draft: Draft) {
         imagem_alt: draft.imageAlt.trim() || null,
         imagem_foco_x: draft.focusX,
         imagem_foco_y: draft.focusY,
+        imagem_inteira: draft.imageWhole,
         minutos_leitura: readingMinutes(html),
         publicado_em: publishDate(draft.date, row.publicado_em),
         situacao: 'publicado',

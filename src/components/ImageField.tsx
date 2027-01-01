@@ -10,6 +10,7 @@ export type ImageValue = {
   imageAlt: string
   focusX: number
   focusY: number
+  imageWhole?: boolean
 }
 
 type Props = {
@@ -17,9 +18,19 @@ type Props = {
   url: string
   onChange: (patch: Partial<ImageValue>) => void
   onUpload: (url: string) => void
+  legend?: string
+  // Conto é cortado em 16:9; capa e foto aparecem inteiras.
+  shape?: 'card' | 'cover'
 }
 
-export function ImageField({ value, url, onChange, onUpload }: Props) {
+export function ImageField({
+  value,
+  url,
+  onChange,
+  onUpload,
+  legend = t.legend,
+  shape = 'card',
+}: Props) {
   const [status, setStatus] = useState('')
   const [sending, setSending] = useState(false)
   const percent = (number: number) => Math.round(number * 100)
@@ -54,7 +65,7 @@ export function ImageField({ value, url, onChange, onUpload }: Props) {
 
   return (
     <fieldset className="grid gap-3 border border-surface p-4">
-      <legend className="px-2">{t.legend}</legend>
+      <legend className="px-2">{legend}</legend>
       <label className="grid gap-1">
         {value.image ? t.replace : t.choose}
         <input
@@ -75,36 +86,63 @@ export function ImageField({ value, url, onChange, onUpload }: Props) {
 
       {value.image && url && (
         <>
-          <p className="text-sm text-muted">{t.cropHelp}</p>
-          {/* Com o teclado, o mesmo ajuste é feito pelos controles abaixo. */}
-          <img
-            src={url}
-            alt=""
-            className="aspect-video w-full max-w-md cursor-crosshair object-cover"
-            style={{ objectPosition: position }}
-            onClick={(event) => {
-              const box = event.currentTarget.getBoundingClientRect()
-              onChange({
-                focusX: (event.clientX - box.left) / box.width,
-                focusY: (event.clientY - box.top) / box.height,
-              })
-            }}
-          />
-          {(['focusX', 'focusY'] as const).map((axis) => (
-            <label key={axis} className="grid max-w-md gap-1 text-sm">
-              {t[axis]}
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={percent(value[axis])}
-                className="accent-accent"
-                onChange={(event) =>
-                  onChange({ [axis]: Number(event.target.value) / 100 })
-                }
+          {shape === 'cover' ? (
+            <img src={url} alt="" className="w-40" />
+          ) : (
+            <>
+              <label className="flex items-center gap-3 py-1">
+                <input
+                  type="checkbox"
+                  checked={value.imageWhole ?? false}
+                  onChange={(event) =>
+                    onChange({ imageWhole: event.target.checked })
+                  }
+                  className="size-5 accent-accent"
+                />
+                {t.whole}
+              </label>
+              {!value.imageWhole && (
+                <>
+                  <p className="text-sm text-muted">{t.cropHelp}</p>
+                  {/* Com o teclado, o mesmo ajuste é feito pelos controles. */}
+                  <img
+                    src={url}
+                    alt=""
+                    className="h-auto w-full max-w-md cursor-crosshair"
+                    onClick={(event) => {
+                      const box = event.currentTarget.getBoundingClientRect()
+                      onChange({
+                        focusX: (event.clientX - box.left) / box.width,
+                        focusY: (event.clientY - box.top) / box.height,
+                      })
+                    }}
+                  />
+                  {(['focusX', 'focusY'] as const).map((axis) => (
+                    <label key={axis} className="grid max-w-md gap-1 text-sm">
+                      {t[axis]}
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={percent(value[axis])}
+                        className="accent-accent"
+                        onChange={(event) =>
+                          onChange({ [axis]: Number(event.target.value) / 100 })
+                        }
+                      />
+                    </label>
+                  ))}
+                </>
+              )}
+              <p className="text-sm text-muted">{t.cardPreview}</p>
+              <img
+                src={url}
+                alt=""
+                className={`aspect-video w-full max-w-xs ${value.imageWhole ? 'bg-band object-contain' : 'object-cover'}`}
+                style={{ objectPosition: position }}
               />
-            </label>
-          ))}
+            </>
+          )}
           <label className="grid gap-1">
             {t.alt}
             <input

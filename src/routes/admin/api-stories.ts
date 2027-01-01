@@ -1,6 +1,7 @@
 import { parseDraft } from '../../lib/story-draft'
 import * as stories from '../../server/admin-stories.server'
 import { requireAdmin } from '../../server/auth.server'
+import { purge } from '../../server/purge.server'
 import type { Route } from './+types/api-stories'
 
 export async function action({ request }: Route.ActionArgs) {
@@ -27,6 +28,7 @@ export async function action({ request }: Route.ActionArgs) {
   if (body.intent === 'trash') await stories.trash(id)
   else if (body.intent === 'restore') await stories.restore(id)
   else if (body.intent === 'discard') await stories.discard(id)
+  else if (body.intent === 'purge') await purge('contos', id)
   else return invalid()
   return reply({ ok: true })
 }

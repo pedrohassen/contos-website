@@ -1,5 +1,6 @@
 import { data, Link, useFetcher, useSubmit } from 'react-router'
 import { texts } from '../../content/texts'
+import { confirmPurge } from '../../lib/confirm'
 import { formatDate } from '../../lib/text'
 import { listAdminStories } from '../../server/admin-stories.server'
 import { requireAdmin } from '../../server/auth.server'
@@ -19,7 +20,7 @@ export default function AdminStories({ loaderData }: Route.ComponentProps) {
   const fetcher = useFetcher()
   const submit = useSubmit()
 
-  const run = (intent: 'trash' | 'restore', id: number) =>
+  const run = (intent: 'trash' | 'restore' | 'purge', id: number) =>
     fetcher.submit(
       { intent, id },
       {
@@ -50,9 +51,16 @@ export default function AdminStories({ loaderData }: Route.ComponentProps) {
         {stories.map((story) => (
           <li
             key={story.id}
-            className="flex flex-wrap items-center justify-between gap-3 bg-surface p-4"
+            className="flex flex-wrap items-center gap-4 bg-surface p-4"
           >
-            <div>
+            {story.image && (
+              <img
+                src={story.image}
+                alt=""
+                className="aspect-video w-24 object-cover"
+              />
+            )}
+            <div className="mr-auto">
               <p className="font-title text-2xl">{story.title || t.untitled}</p>
               <p className="text-sm text-muted">
                 {story.pending ? t.status.pending : t.status[story.status]}
@@ -62,13 +70,24 @@ export default function AdminStories({ loaderData }: Route.ComponentProps) {
             </div>
             <div className="flex flex-wrap gap-2 text-sm">
               {trash ? (
-                <button
-                  type="button"
-                  className={action}
-                  onClick={() => run('restore', story.id)}
-                >
-                  {t.restore}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className={action}
+                    onClick={() => run('restore', story.id)}
+                  >
+                    {t.restore}
+                  </button>
+                  <button
+                    type="button"
+                    className={action}
+                    onClick={() => {
+                      if (confirmPurge(story.title)) run('purge', story.id)
+                    }}
+                  >
+                    {t.purge}
+                  </button>
+                </>
               ) : (
                 <>
                   <Link to={`/admin/contos/${story.id}`} className={action}>

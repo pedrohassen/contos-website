@@ -12,7 +12,8 @@ import { check, db, imageUrl } from './db.server'
 // Regra dos marcadores de posição: aparecem só enquanto não houver nenhum
 // item publicado daquele tipo no banco.
 
-const CARD = 'slug, titulo, imagem_chave, imagem_foco_x, imagem_foco_y'
+const CARD =
+  'slug, titulo, imagem_chave, imagem_foco_x, imagem_foco_y, imagem_inteira'
 const STORY = `${CARD}, resumo, imagem_alt, conteudo_html, destaque, publicado_em`
 const WORK =
   'tipo, slug, titulo, sinopse_html, capa_chave, capa_alt, botao_texto, botao_url'
@@ -48,11 +49,19 @@ const storyFrom = (row: StoryRow, size: 'grande' | 'mini') =>
 const workFrom = (row: WorkRow, size: 'grande' | 'mini') =>
   toWork(row, row.capa_chave && imageUrl(row.capa_chave, size))
 
-const card = ({ slug, title, image, imageFocus, badge }: Story) => ({
+const card = ({
   slug,
   title,
   image,
   imageFocus,
+  imageWhole,
+  badge,
+}: Story) => ({
+  slug,
+  title,
+  image,
+  imageFocus,
+  imageWhole,
   badge,
 })
 
@@ -89,6 +98,7 @@ async function previewStories(): Promise<Story[]> {
             : '/art/conto.svg',
           imageAlt: draft.imageAlt,
           imageFocus: `${draft.focusX * 100}% ${draft.focusY * 100}%`,
+          imageWhole: draft.imageWhole,
         }),
         publishedAt: publishDate(day, row.publicado_em),
         editId: row.id,
@@ -195,7 +205,35 @@ export async function getStory(slug: string, preview = false) {
   return { story, previous: link(index + 1), next: link(index - 1) }
 }
 
-export async function listWorks(type: WorkType, query: string) {
+// Visão do autor: publicados e rascunhos.
+async function previewWorks(type: WorkType): Promise<Work[]> {
+  const rows = check(
+    await db()
+      .from('obras')
+      .select(`${WORK}, id, situacao`)
+      .eq('tipo', type)
+      .in('situacao', ['publicado', 'rascunho'])
+      .order('ordem')
+      .order('id', { ascending: false }),
+  ) as unknown as (WorkRow & { id: number; situacao: string })[]
+  if (!rows.length) return works.filter((work) => work.type === type)
+  return rows.map((row) => ({
+    ...workFrom(row, 'grande'),
+    editId: row.id,
+    badge: row.situacao === 'publicado' ? undefined : texts.admin.preview.draft,
+  }))
+}
+
+export async function listWorks(
+  type: WorkType,
+  query: string,
+  preview = false,
+) {
+  if (preview) {
+    return (await previewWorks(type)).filter((work) =>
+      matches(query, work.title),
+    )
+  }
   let request = publishedWorks(type)
   const pattern = searchPattern(query)
   if (pattern) request = request.ilike('texto_busca', pattern)
@@ -211,7 +249,11 @@ export async function listWorks(type: WorkType, query: string) {
 export async function getWork(
   type: WorkType,
   slug: string,
+  preview = false,
 ): Promise<Work | undefined> {
+  if (preview) {
+    return (await previewWorks(type)).find((work) => work.slug === slug)
+  }
   const row = check(
     await publishedWorks(type).eq('slug', slug).maybeSingle(),
   ) as unknown as WorkRow | null

@@ -4,12 +4,14 @@ import { pageMeta } from '../lib/meta'
 import { siteName } from '../lib/site'
 import { sectionFor } from '../lib/works'
 import { listWorks } from '../server/content.server'
+import { previewing } from '../server/preview.server'
 import type { Route } from './+types/works'
 
 export async function loader({ request }: Route.LoaderArgs) {
   const section = sectionFor(request.url)
   const query = new URL(request.url).searchParams.get('q') ?? ''
-  const results = await listWorks(section.type, query)
+  const { preview } = await previewing(request)
+  const results = await listWorks(section.type, query, preview)
   return { section, query, results, url: request.url }
 }
 
@@ -35,8 +37,13 @@ export default function Works({ loaderData }: Route.ComponentProps) {
           <li key={work.slug} className="rise">
             <Link
               to={`${section.path}/${work.slug}`}
-              className="work-card block"
+              className="work-card relative block"
             >
+              {work.badge && (
+                <span className="absolute top-2 left-2 z-10 bg-accent-strong px-2 py-1 text-xs font-bold">
+                  {work.badge}
+                </span>
+              )}
               <span className="block overflow-hidden">
                 <img
                   src={work.cover}

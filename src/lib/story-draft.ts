@@ -12,6 +12,7 @@ export type Draft = {
   imageAlt: string
   focusX: number // ponto central do corte, de 0 a 1
   focusY: number
+  imageWhole: boolean // no card, sem cortar
 }
 
 const ratio = (value: unknown) =>
@@ -34,6 +35,7 @@ export function parseDraft(value: unknown): Draft | null {
     imageAlt: text(input.imageAlt, 200),
     focusX: ratio(input.focusX),
     focusY: ratio(input.focusY),
+    imageWhole: input.imageWhole === true,
   }
 }
 

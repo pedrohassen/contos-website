@@ -2,7 +2,10 @@ import { Link } from 'react-router'
 import type { Story } from '../data/stories'
 
 type Props = {
-  story: Pick<Story, 'slug' | 'title' | 'image' | 'imageFocus' | 'badge'>
+  story: Pick<
+    Story,
+    'slug' | 'title' | 'image' | 'imageFocus' | 'imageWhole' | 'badge'
+  >
   home?: boolean
 }
 
@@ -24,7 +27,7 @@ export function StoryCard({ story, home = false }: Props) {
         width={640}
         height={360}
         style={{ objectPosition: story.imageFocus }}
-        className="aspect-video w-full object-cover"
+        className={`aspect-video w-full ${story.imageWhole ? 'bg-band object-contain' : 'object-cover'}`}
       />
       <span
         className={`caption p-3 text-center font-title text-xl uppercase ${home ? '' : 'block bg-surface'}`}

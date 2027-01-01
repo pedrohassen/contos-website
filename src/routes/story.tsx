@@ -87,8 +87,7 @@ export default function Story({ loaderData }: Route.ComponentProps) {
         alt={story.imageAlt}
         width={720}
         height={404}
-        style={{ objectPosition: story.imageFocus }}
-        className="mx-auto mt-8 aspect-video w-full max-w-story-image object-cover"
+        className="mx-auto mt-8 max-h-[80vh] w-full max-w-story-image object-contain"
       />
       <p className="mt-4 text-center text-sm text-muted">
         <time dateTime={story.publishedAt}>

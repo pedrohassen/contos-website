@@ -36,12 +36,21 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
       </header>
-      <nav className="wrap flex gap-6 pt-4 text-sm uppercase">
+      <nav className="wrap flex flex-wrap gap-x-6 pt-4 text-sm uppercase">
         <NavLink to="/admin" end className={navClass}>
           {texts.admin.nav.home}
         </NavLink>
         <NavLink to="/admin/contos" className={navClass}>
           {texts.admin.nav.stories}
+        </NavLink>
+        <NavLink to="/admin/livros" className={navClass}>
+          {texts.admin.nav.books}
+        </NavLink>
+        <NavLink to="/admin/gibis" className={navClass}>
+          {texts.admin.nav.comics}
+        </NavLink>
+        <NavLink to="/admin/config" className={navClass}>
+          {texts.admin.nav.settings}
         </NavLink>
       </nav>
       <main className="wrap py-8">

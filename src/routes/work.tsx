@@ -1,14 +1,21 @@
-import { data, Link } from 'react-router'
+import { data, Link, redirect } from 'react-router'
+import { texts } from '../content/texts'
 import { pageMeta } from '../lib/meta'
 import { siteName } from '../lib/site'
 import { sectionFor } from '../lib/works'
-import { getWork } from '../server/content.server'
+import { findRedirect, getWork } from '../server/content.server'
+import { previewing } from '../server/preview.server'
 import type { Route } from './+types/work'
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const section = sectionFor(request.url)
-  const work = await getWork(section.type, params.slug)
-  if (!work) throw data(null, { status: 404 })
+  const { preview } = await previewing(request)
+  const work = await getWork(section.type, params.slug, preview)
+  if (!work) {
+    const target = await findRedirect(new URL(request.url).pathname)
+    if (target) throw redirect(target, 301)
+    throw data(null, { status: 404 })
+  }
   return { section, work, url: request.url }
 }
 
@@ -34,6 +41,14 @@ export default function WorkPage({ loaderData }: Route.ComponentProps) {
       >
         &larr;
       </Link>
+      {work.editId && (
+        <Link
+          to={`/admin${section.path}/${work.editId}`}
+          className="button ml-4"
+        >
+          {texts.admin.works[section.type].edit}
+        </Link>
+      )}
       <h1 className="mt-2 text-page-title">{work.title}</h1>
       <hr className="mt-3 border-ink" />
       <div className="mt-8 grid gap-8 md:grid-cols-[320px_1fr]">

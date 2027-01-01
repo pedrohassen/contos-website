@@ -23,6 +23,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       imageAlt: '',
       focusX: 0.5,
       focusY: 0.5,
+      imageWhole: false,
     }
     return data({ story: null, draft, image: '' }, { headers })
   }

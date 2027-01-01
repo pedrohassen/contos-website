@@ -6,11 +6,13 @@ import { pageMeta } from '../lib/meta'
 import { siteName, useSite } from '../lib/site'
 import { formatDate, readingMinutes } from '../lib/text'
 import { findRedirect, getStory } from '../server/content.server'
+import { previewing } from '../server/preview.server'
 import type { Route } from './+types/story'
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { origin, pathname } = new URL(request.url)
-  const found = await getStory(params.slug)
+  const { preview } = await previewing(request)
+  const found = await getStory(params.slug, preview)
   if (!found) {
     // O endereço pode ter mudado depois de publicado.
     const target = await findRedirect(pathname)
@@ -73,6 +75,11 @@ export default function Story({ loaderData }: Route.ComponentProps) {
       >
         &larr;
       </Link>
+      {story.editId && (
+        <Link to={`/admin/contos/${story.editId}`} className="button ml-4">
+          {texts.admin.preview.edit}
+        </Link>
+      )}
       <h1 className="mt-2 text-page-title">{story.title}</h1>
       <hr className="mt-3 border-ink" />
       <img
@@ -80,8 +87,7 @@ export default function Story({ loaderData }: Route.ComponentProps) {
         alt={story.imageAlt}
         width={720}
         height={404}
-        style={{ objectPosition: story.imageFocus }}
-        className="mx-auto mt-8 aspect-video w-full max-w-story-image object-cover"
+        className="mx-auto mt-8 max-h-[80vh] w-full max-w-story-image object-contain"
       />
       <p className="mt-4 text-center text-sm text-muted">
         <time dateTime={story.publishedAt}>

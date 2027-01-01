@@ -4,11 +4,14 @@ import { texts } from '../content/texts'
 import { pageMeta } from '../lib/meta'
 import { siteName } from '../lib/site'
 import { listStories } from '../server/content.server'
+import { previewing } from '../server/preview.server'
 import type { Route } from './+types/stories'
 
 export async function loader({ request }: Route.LoaderArgs) {
   const query = new URL(request.url).searchParams.get('q') ?? ''
-  return { query, results: await listStories(query), url: request.url }
+  const { preview } = await previewing(request)
+  const results = await listStories(query, preview)
+  return { query, results, url: request.url }
 }
 
 export const meta: Route.MetaFunction = ({ loaderData, matches }) =>

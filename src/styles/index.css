@@ -369,3 +369,47 @@
     transition: none !important;
   }
 }
+
+@layer components {
+  .editor-area {
+    min-height: 24rem;
+    padding: 1.25rem;
+  }
+  /* O foco do texto aparece na borda da caixa, sem passar para fora. */
+  .editor-area:focus-visible {
+    outline: none;
+  }
+  .editor-box:has(.editor-area:focus) {
+    border-color: var(--color-ink);
+  }
+}
+
+/* Tudo que se clica mostra a mãozinha e reage ao mouse. Fora das camadas do
+   Tailwind para valer sobre as utilidades. */
+button:not(:disabled),
+summary,
+label:has(input[type='checkbox']),
+label:has(input[type='file']),
+input:is([type='checkbox'], [type='date'], [type='file'], [type='range']) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+.button {
+  transition: filter 0.15s;
+}
+.button:not(:disabled):hover {
+  filter: brightness(0.85);
+}
+button:not(:disabled):not(.button):hover,
+a[class*='border']:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+a.underline:hover {
+  color: var(--color-accent);
+}
+[aria-pressed='true']:hover {
+  color: var(--color-ink);
+}

@@ -9,6 +9,9 @@ export type Work = {
   coverAlt: string
   buttonText: string
   buttonUrl: string
+  // Só na visão do autor.
+  badge?: string
+  editId?: number
 }
 
 // Apenas marcadores de posição: livros e gibis são cadastrados pelo autor, no painel.

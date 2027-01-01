@@ -19,6 +19,7 @@ export type StoryRow = {
   imagem_alt: string | null
   imagem_foco_x: number
   imagem_foco_y: number
+  imagem_inteira: boolean
   destaque: boolean
   publicado_em: string | null
 }
@@ -41,6 +42,7 @@ export const toStory = (row: StoryRow, image: string | null): Story => ({
   image: image ?? '/art/conto.svg',
   imageAlt: row.imagem_alt ?? '',
   imageFocus: `${row.imagem_foco_x * 100}% ${row.imagem_foco_y * 100}%`,
+  imageWhole: row.imagem_inteira,
   publishedAt: row.publicado_em ?? '',
   featured: row.destaque,
   html: row.conteudo_html,

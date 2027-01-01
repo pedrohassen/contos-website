@@ -7,6 +7,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  data,
 } from 'react-router'
 import type { Route } from './+types/root'
 import { FailingLights } from './components/FailingLights'
@@ -14,6 +15,7 @@ import { texts } from './content/texts'
 import { faviconHref } from './lib/favicon'
 import { useSite } from './lib/site'
 import { getSite } from './server/content.server'
+import { previewing } from './server/preview.server'
 import styles from './styles/index.css?url'
 
 export const links: Route.LinksFunction = () => [
@@ -21,7 +23,10 @@ export const links: Route.LinksFunction = () => [
   { rel: 'alternate', type: 'application/rss+xml', href: '/rss.xml' },
 ]
 
-export const loader = () => getSite()
+export async function loader({ request }: Route.LoaderArgs) {
+  const { preview, headers } = await previewing(request)
+  return data({ ...(await getSite()), preview }, { headers })
+}
 
 export function Layout({ children }: { children: ReactNode }) {
   const { author } = useSite()

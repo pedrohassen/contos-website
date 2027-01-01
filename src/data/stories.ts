@@ -5,6 +5,10 @@ export type Story = {
   image: string
   imageAlt: string
   imageFocus?: string
+  imageWhole?: boolean
+  // Só na visão do autor.
+  badge?: string
+  editId?: number
   publishedAt: string
   featured: boolean
   html: string

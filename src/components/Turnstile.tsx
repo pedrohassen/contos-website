@@ -45,6 +45,8 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
         sitekey: key,
         theme: 'dark',
         size: 'flexible',
+        // A caixa só aparece quando é preciso clicar.
+        appearance: 'interaction-only',
         callback: onToken,
         'expired-callback': () => onToken(''),
         'error-callback': () => onToken(''),
@@ -57,5 +59,5 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
     }
   }, [key, onToken])
 
-  return <div ref={box} className="min-h-16" />
+  return <div ref={box} />
 }
